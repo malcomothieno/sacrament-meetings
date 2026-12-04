@@ -4,6 +4,23 @@ import MeetingDetail from "@/components/MeetingDetail";
 import PrintButton from "@/components/PrintButton";
 import { getMeetingById } from "@/lib/meetings-db";
 import DeleteMeetingButton from "@/components/DeleteMeetingButton";
+import type { Metadata } from "next";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const numericId = Number(id);
+  if (isNaN(numericId)) return { title: "Meeting Details" };
+  const meeting = await getMeetingById(numericId);
+  if (!meeting) return { title: "Meeting Not Found" };
+  return {
+    title: `Sacrament Meeting - ${meeting.date}`,
+    description: `Program and agenda for sacrament meeting on ${meeting.date}, presiding: ${meeting.presiding || "Bishopric"}.`,
+  };
+}
 
 export default async function MeetingPage({
   params,
